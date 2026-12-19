@@ -9,7 +9,7 @@ To install the required libraries on a Linux machine, run the following command 
 
 >>> sudo apt install -y build-essential freeglut3-dev libglu1-mesa-dev libgl1-mesa-dev
 
-To compile the program type the following int the terminal:
+To compile the program type the following in the terminal:
 	make
-To run the program, type the following in the termina:
+To run the program, type the following in the terminal:
 	./art
