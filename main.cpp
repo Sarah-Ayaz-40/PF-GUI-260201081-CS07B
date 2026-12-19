@@ -29,8 +29,18 @@ const int titleBoxHeight = windowWidth - titleBoxY - 2*margin;
 const int canvasX = artBoxX + margin + 8 ;  
 const int canvasY = artBoxY + margin ;
 const int canvasLength = 24*(pixelLength + pixelBorder) + pixelBorder + 2*lineSize ;  
+const int numberOfPixels = 24;
 
-int artWork[24][24] 
+string artTitle    = "Strawberry Cake";
+string artTheme    = "Comfy Bakery";
+string studentName = "Sarah Ayaz";
+string rollNo      = "260201081";
+string section     = "CS 07-B";
+string cardLabel   = "24x24 Pixel Art Gallery Card";
+
+
+
+int artWork[numberOfPixels][numberOfPixels]
 {{ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0},
  { 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0},
  { 0,  0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  0,  0,  0,  0,  0},
@@ -89,7 +99,21 @@ int PixelColor(int col)
 
 }
 
-void DrawPixel( int arr[24][24] )
+int countColorPixels(int col)
+{
+    int counter = 0;
+    for ( int r = 0; r < 24; r++)
+    {
+        for (int c = 0; c < 24; c++)
+        {
+            if (artWork[r][c] == col)
+            counter++;
+        }
+    }
+    return counter;
+}
+
+void DrawPixel( int arr[numberOfPixels][numberOfPixels] )
 {
     for ( int r = 0; r < 24; r++)
     {
@@ -100,6 +124,39 @@ void DrawPixel( int arr[24][24] )
             DrawSquare (x, y, pixelLength, colors[PixelColor(artWork[r][c])]);
         }
     }
+}
+
+
+
+void DrawPixelOutline(int x, int y)
+{
+    DrawSquare (x-2 , y-2, pixelLength + 4, colors[SANDY_BROWN]);
+}
+
+string colorNames[11] = { "Blank", "Outline", "Cake", "Cream 1", "Cream 2", "Shine",
+                          "Outline 2", "Berry", "Leaf 1", "Leaf 2", "Leaf 3" };
+
+void DrawColorLegend()
+{
+    int x = canvasX + canvasLength + 60;
+    int y = canvasY + canvasLength - 5;
+
+    DrawString (canvasX + canvasLength + 105, canvasY + canvasLength + 2*margin, "Color Legend", colors[DARK_OLIVE_GREEN]);
+
+    for (int i = 0; i < 11; i++)
+    {
+        DrawPixelOutline(x, y);
+        DrawSquare(x, y, pixelLength, colors[PixelColor(i)]);
+        DrawString(x + 2*margin, y, Num2Str(i) + " - " + colorNames[i] , colors[DARK_OLIVE_GREEN]);
+        DrawString(x + 12*margin, y, Num2Str(countColorPixels(i)) + "px", colors[DARK_OLIVE_GREEN]);
+        y = y - 40;
+    }
+
+    int totalGridCells = numberOfPixels * numberOfPixels;
+    DrawString(x , y, "Total Grid cells: " + Num2Str(totalGridCells) + "px" , colors[DARK_OLIVE_GREEN]);
+    DrawString(x , y - 2*margin, "Artwork Pixels: " + Num2Str(totalGridCells - countColorPixels(0)) + "px" , colors[DARK_OLIVE_GREEN]);
+    DrawString(x , y - 4*margin, "Colors used: 11" , colors[DARK_OLIVE_GREEN]);
+   
 }
 
 
@@ -120,7 +177,11 @@ void display()
     DrawSquare (canvasX, canvasY, canvasLength, colors[SANDY_BROWN]);   //color of pixel borders in the canvas
     DrawPixel (artWork);
 
-    
+    DrawString (idBoxX + margin, idBoxY + 45, " Student: " + studentName + "     |  Roll No. " + rollNo + "      |  Section: " + section , colors[DARK_OLIVE_GREEN]);
+    DrawString (titleBoxX + 2*margin, titleBoxY + 45, "Strawberry Cake  ||  Theme: Comfy Bakery", colors[DARK_OLIVE_GREEN]);
+    DrawString (canvasX + 130, canvasY + canvasLength + margin + 5, cardLabel, colors[DARK_OLIVE_GREEN]);
+
+    DrawColorLegend();
 
     glutSwapBuffers();      //command to draw everything
 }
@@ -131,7 +192,10 @@ int main(int argc, char** argv)
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
     glutInitWindowSize(windowWidth, windowWidth);
     glutCreateWindow("Pixel Art Gallery Card");
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
     gluOrtho2D(0, windowWidth, 0, windowWidth);
+    glMatrixMode(GL_MODELVIEW);
 
     glClearColor(0.933333333333333, 0.909803921568627, 0.666666666666667, 1);
     glutDisplayFunc(display);
